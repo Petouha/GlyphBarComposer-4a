@@ -496,34 +496,27 @@ class GlyphNotificationListenerService : NotificationListenerService() {
         val keys = mutableSetOf<String>()
         val extras = sbn.notification.extras
 
+        // Conversation shortcut id published by the app — often the person key
+        sbn.notification.shortcutId?.let { keys.add(it) }
+
         // EXTRA_PEOPLE: Person[] on modern senders, legacy Uri[]/String[] otherwise
         try {
-            @Suppress("DEPRECATION")
-            val people = extras.getParcelableArray(Notification.EXTRA_PEOPLE)
-            people?.forEach { p ->
-                when (p) {
-                    is Person -> addPersonKeys(p, keys)
-                    is Uri -> keys.add(p.toString())
-                    is String -> keys.add(p)
-                }
-            }
+            val people = extras.getParcelableArray(Notification.EXTRA_PEOPLE, Person::class.java)
+            people?.forEach { addPersonKeys(it, keys) }
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to read EXTRA_PEOPLE: ${e.message}")
-        }
-
-        // MessagingStyle: each message carries the sender as a Person
-        try {
-            @Suppress("DEPRECATION")
-            val messages = extras.getParcelableArray(Notification.EXTRA_MESSAGES)
-            messages?.forEach { m ->
-                if (m is Notification.MessagingStyle.Message) {
-                    @Suppress("DEPRECATION")
-                    val person = m.person
-                    if (person != null) addPersonKeys(person, keys)
+            try {
+                @Suppress("DEPRECATION")
+                val legacy = extras.getParcelableArray(Notification.EXTRA_PEOPLE)
+                legacy?.forEach { p ->
+                    when (p) {
+                        is Person -> addPersonKeys(p, keys)
+                        is Uri -> keys.add(p.toString())
+                        is String -> keys.add(p)
+                    }
                 }
+            } catch (e2: Exception) {
+                Log.e(TAG, "Failed to read EXTRA_PEOPLE: ${e2.message}")
             }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to read MessagingStyle messages: ${e.message}")
         }
 
         return keys
