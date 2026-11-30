@@ -4,8 +4,10 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.Person
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.net.Uri
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
@@ -20,6 +22,7 @@ import androidx.core.app.NotificationCompat
 import com.smaarig.glyphbarcomposer.GlyphApplication
 import com.smaarig.glyphbarcomposer.R
 import com.smaarig.glyphbarcomposer.controller.GlyphController
+import com.smaarig.glyphbarcomposer.data.ContactBindingWithPlaylist
 import com.smaarig.glyphbarcomposer.data.NotificationHookWithPlaylist
 import com.smaarig.glyphbarcomposer.model.GlyphSequence
 import com.smaarig.glyphbarcomposer.ui.MainActivity
@@ -253,6 +256,15 @@ class GlyphNotificationListenerService : NotificationListenerService() {
 
             if (hooks.isEmpty()) return@launch
 
+            // Contact override: if the notification carries people info matching a
+            // ContactBinding, that binding's playlist wins over the hook's own playlist.
+            val contactBinding = if (hooks.any { !it.hook.isProgressSync }) {
+                findContactBinding(sbn, app)
+            } else null
+            if (contactBinding != null) {
+                Log.d(TAG, "Contact binding matched: ${contactBinding.binding.contactName} -> ${contactBinding.playlist.name}")
+            }
+
             for (hookWithPlaylist in hooks) {
                 val hook = hookWithPlaylist.hook
 
@@ -271,6 +283,26 @@ class GlyphNotificationListenerService : NotificationListenerService() {
                     lastProgressHookId = hook.id
                     startProgressPolling()
                 } else {
+                    // Contact binding has priority over the hook's playlist/preset
+                    val bindingPlaylist = contactBinding?.playlist
+                    if (bindingPlaylist != null) {
+                        val bindingSteps = try {
+                            app.repository.getPlaylistWithSteps(bindingPlaylist.id)
+                        } catch (e: Exception) {
+                            Log.e(TAG, "Error fetching contact playlist: ${e.message}")
+                            null
+                        }
+                        if (bindingSteps != null) {
+                            activeJobs[hook.id]?.cancel()
+                            activeJobs[hook.id] = serviceScope.launch {
+                                playSteps(bindingSteps.steps.sortedBy { it.stepIndex }.map {
+                                    GlyphSequence(it.channelIntensities, it.durationMs)
+                                })
+                            }
+                            continue
+                        }
+                    }
+
                     val playlistId = hook.playlistId
                     val presetName = hook.presetName
 
@@ -420,6 +452,93 @@ class GlyphNotificationListenerService : NotificationListenerService() {
 
             else -> true
         }
+    }
+
+    // ─── Contact binding matching ─────────────────────────────────────────────
+
+    /**
+     * Finds a ContactBinding for the sender of [sbn], if any.
+     * 1) Matches notification people keys/URIs (EXTRA_PEOPLE, MessagingStyle
+     *    message senders) against the stored contactId.
+     * 2) Falls back to comparing the notification title with the contact name
+     *    (Instagram/WhatsApp put the sender name in EXTRA_TITLE).
+     */
+    private suspend fun findContactBinding(
+        sbn: StatusBarNotification,
+        app: GlyphApplication
+    ): ContactBindingWithPlaylist? {
+        val bindings = try {
+            app.repository.getContactBindingsList()
+        } catch (e: Exception) {
+            Log.e(TAG, "Error fetching contact bindings: ${e.message}")
+            return null
+        }
+        if (bindings.isEmpty()) return null
+
+        val keys = extractContactKeys(sbn)
+        if (keys.isNotEmpty()) {
+            bindings.firstOrNull { b -> keys.any { keysMatch(it, b.binding.contactId) } }
+                ?.let { return it }
+        }
+
+        val title = sbn.notification.extras.getString(Notification.EXTRA_TITLE)
+            ?.trim()?.lowercase()
+        if (!title.isNullOrEmpty()) {
+            bindings.firstOrNull { b ->
+                b.binding.contactName.trim().lowercase() == title
+            }?.let { return it }
+        }
+        return null
+    }
+
+    /** Collects every stable key a notification may carry for its sender. */
+    private fun extractContactKeys(sbn: StatusBarNotification): Set<String> {
+        val keys = mutableSetOf<String>()
+        val extras = sbn.notification.extras
+
+        // EXTRA_PEOPLE: Person[] on modern senders, legacy Uri[]/String[] otherwise
+        try {
+            @Suppress("DEPRECATION")
+            val people = extras.getParcelableArray(Notification.EXTRA_PEOPLE)
+            people?.forEach { p ->
+                when (p) {
+                    is Person -> addPersonKeys(p, keys)
+                    is Uri -> keys.add(p.toString())
+                    is String -> keys.add(p)
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to read EXTRA_PEOPLE: ${e.message}")
+        }
+
+        // MessagingStyle: each message carries the sender as a Person
+        try {
+            val messages = Notification.MessagingStyle.extractMessagesFromBundle(extras)
+            messages?.forEach { msg ->
+                @Suppress("DEPRECATION")
+                val person = msg.person
+                if (person != null) addPersonKeys(person, keys)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to read MessagingStyle messages: ${e.message}")
+        }
+
+        return keys
+    }
+
+    private fun addPersonKeys(person: Person, keys: MutableSet<String>) {
+        person.key?.let { keys.add(it) }
+        person.uri?.let { keys.add(it.toString()) }
+    }
+
+    /**
+     * Two contact URIs match if equal or if one is a path-prefix of the other —
+     * lookup URIs look like content://com.android.contacts/contacts/lookup/<key>/<id>
+     * and the trailing contact-id segment may be present on only one side.
+     */
+    private fun keysMatch(a: String, b: String): Boolean {
+        if (a == b) return true
+        return a.startsWith("$b/") || b.startsWith("$a/")
     }
 
     internal suspend fun playSteps(steps: List<GlyphSequence>) {

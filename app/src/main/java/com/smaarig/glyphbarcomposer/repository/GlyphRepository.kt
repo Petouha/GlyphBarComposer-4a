@@ -109,4 +109,8 @@ class GlyphRepository(private val playlistDao: PlaylistDao) {
     suspend fun getNotificationHookSync(hookId: Long): NotificationHook? {
         return playlistDao.getNotificationHookById(hookId)
     }
+
+    suspend fun getContactBindingsList(): List<ContactBindingWithPlaylist> {
+        return playlistDao.getContactBindingsList()
+    }
 }

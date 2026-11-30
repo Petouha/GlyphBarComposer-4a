@@ -80,6 +80,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.smaarig.glyphbarcomposer.data.NotificationHookWithPlaylist
+import com.smaarig.glyphbarcomposer.ui.hooks.components.ContactBindingsSection
 import com.smaarig.glyphbarcomposer.ui.hooks.components.EmptyHooksView
 import com.smaarig.glyphbarcomposer.ui.hooks.components.HookItem
 import com.smaarig.glyphbarcomposer.ui.hooks.components.HooksHeader
@@ -103,6 +104,7 @@ private sealed interface SheetState {
 @Composable
 fun HooksScreen(viewModel: HooksViewModel) {
     val hooks by viewModel.allHooks.collectAsState(initial = emptyList())
+    val contactBindings by viewModel.allContactBindings.collectAsState(initial = emptyList())
     val isPermissionGranted by viewModel.isPermissionGranted.collectAsState()
     val installedApps by viewModel.installedApps.collectAsState()
     val playlists by viewModel.allPlaylists.collectAsState()
@@ -327,6 +329,21 @@ private fun HooksList(
                     onToggle = { enabled -> onToggle(currentHook, enabled) },
                     onTest = { onTest(currentHook) },
                     modifier = Modifier.animateItem(tween(250))
+                )
+            }
+        }
+
+        if (isPermissionGranted) {
+            item(key = "contacts_section") {
+                ContactBindingsSection(
+                    bindings = contactBindings,
+                    playlists = playlists,
+                    hasContactsPermission = { viewModel.hasContactsPermission() },
+                    resolveContact = { uri -> viewModel.resolvePickedContact(uri) },
+                    onSaveBinding = { contactId, contactName, playlistId ->
+                        viewModel.saveContactBinding(contactId, contactName, playlistId)
+                    },
+                    onDeleteBinding = { binding -> viewModel.deleteContactBinding(binding) }
                 )
             }
         }
