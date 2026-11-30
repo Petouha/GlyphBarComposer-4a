@@ -147,12 +147,17 @@ fun HookItem(
                         overflow = TextOverflow.Ellipsis
                     )
 
-                    val subtitle = when {
+                    val base = when {
                         hook.notificationChannelName != null -> hook.notificationChannelName
                         hook.presetName != null -> "Preset: ${hook.presetName}"
                         playlist != null -> playlist.name
                         hook.isProgressSync -> "Progress Sync"
                         else -> "Notification Hook"
+                    }
+                    val subtitle = if (hook.notificationChannelName == null && hook.notificationType != "ALL") {
+                        "${hook.notificationType} · $base"
+                    } else {
+                        base
                     }
 
                     Text(

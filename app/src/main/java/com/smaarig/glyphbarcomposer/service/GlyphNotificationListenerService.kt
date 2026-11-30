@@ -20,6 +20,7 @@ import androidx.core.app.NotificationCompat
 import com.smaarig.glyphbarcomposer.GlyphApplication
 import com.smaarig.glyphbarcomposer.R
 import com.smaarig.glyphbarcomposer.controller.GlyphController
+import com.smaarig.glyphbarcomposer.data.NotificationHook
 import com.smaarig.glyphbarcomposer.data.NotificationHookWithPlaylist
 import com.smaarig.glyphbarcomposer.model.GlyphSequence
 import com.smaarig.glyphbarcomposer.ui.MainActivity
@@ -264,8 +265,12 @@ class GlyphNotificationListenerService : NotificationListenerService() {
             val matched = hooks.mapNotNull { hookWithPlaylist ->
                 val hook = hookWithPlaylist.hook
 
-                // Channel ID matching (highest priority)
-                if (!hook.notificationChannelId.isNullOrEmpty()) {
+                // Channel ID matching (highest priority) — channel IDs are
+                // per-app, so only apply them to app-specific hooks, never to
+                // wildcard ("all apps") hooks.
+                if (!hook.notificationChannelId.isNullOrEmpty() &&
+                    hook.packageName != NotificationHook.ALL_APPS_PACKAGE
+                ) {
                     if (sbn.notification.channelId != hook.notificationChannelId) return@mapNotNull null
                 } else if (hook.notificationType != "ALL") {
                     if (!matchesCategory(sbn, hook.notificationType)) return@mapNotNull null
@@ -276,6 +281,7 @@ class GlyphNotificationListenerService : NotificationListenerService() {
                 if (!NotificationRuleMatcher.matchesKeywords(text, hook.textKeywords)) return@mapNotNull null
 
                 val score = NotificationRuleMatcher.specificity(
+                    hook.packageName,
                     hook.notificationChannelId,
                     hook.titleKeywords,
                     hook.textKeywords

@@ -36,15 +36,17 @@ class NotificationRuleMatcherTest {
     }
 
     @Test
-    fun `specificity: channel beats category, keywords add up`() {
-        assertEquals(2, NotificationRuleMatcher.specificity("channel_1", null, null))
-        assertEquals(0, NotificationRuleMatcher.specificity(null, null, null))
-        assertEquals(1, NotificationRuleMatcher.specificity(null, "marie", null))
-        assertEquals(2, NotificationRuleMatcher.specificity(null, "marie", "urgent"))
-        assertEquals(4, NotificationRuleMatcher.specificity("channel_1", "marie", "urgent"))
+    fun `specificity: channel beats category, keywords add up, wildcard loses to app-specific`() {
+        assertEquals(2, NotificationRuleMatcher.specificity("com.instagram", "channel_1", null, null))
+        assertEquals(0, NotificationRuleMatcher.specificity("com.instagram", null, null, null))
+        assertEquals(1, NotificationRuleMatcher.specificity("com.instagram", null, "marie", null))
+        assertEquals(2, NotificationRuleMatcher.specificity("com.instagram", null, "marie", "urgent"))
+        assertEquals(4, NotificationRuleMatcher.specificity("com.instagram", "channel_1", "marie", "urgent"))
+        // wildcard hook: even with 2 keyword rules it stays below any app-specific hook
+        assertEquals(-1, NotificationRuleMatcher.specificity("*", null, "maghla", "urgent"))
         assertTrue(
-            NotificationRuleMatcher.specificity("ch", "a", null) >
-                NotificationRuleMatcher.specificity(null, null, null)
+            NotificationRuleMatcher.specificity("com.instagram", null, null, null) >
+                NotificationRuleMatcher.specificity("*", null, "maghla", null)
         )
     }
 }

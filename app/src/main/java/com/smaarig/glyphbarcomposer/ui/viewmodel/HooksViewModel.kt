@@ -166,6 +166,11 @@ class HooksViewModel(
 
     fun loadChannelsForApp(packageName: String) {
         _selectedAppChannels.value = emptyList()
+        // Wildcard "all apps" hook: channel IDs are per-app, none to list
+        if (packageName == NotificationHook.ALL_APPS_PACKAGE) {
+            _isLoadingChannels.value = false
+            return
+        }
         _isLoadingChannels.value = true
         viewModelScope.launch {
             val channels = withContext(Dispatchers.IO) {

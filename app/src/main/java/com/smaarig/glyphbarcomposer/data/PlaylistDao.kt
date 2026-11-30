@@ -86,7 +86,7 @@ interface PlaylistDao {
     suspend fun deleteNotificationHook(hook: NotificationHook)
 
     @Transaction
-    @Query("SELECT * FROM notification_hooks WHERE packageName = :packageName AND isEnabled = 1")
+    @Query("SELECT * FROM notification_hooks WHERE (packageName = :packageName OR packageName = '*') AND isEnabled = 1")
     suspend fun getHooksForPackage(packageName: String): List<NotificationHookWithPlaylist>
 
     @Query("SELECT * FROM notification_hooks WHERE id = :hookId LIMIT 1")

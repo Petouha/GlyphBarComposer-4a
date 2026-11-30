@@ -81,6 +81,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.smaarig.glyphbarcomposer.data.NotificationHook
 import com.smaarig.glyphbarcomposer.data.NotificationHookWithPlaylist
 import com.smaarig.glyphbarcomposer.ui.hooks.components.EmptyHooksView
 import com.smaarig.glyphbarcomposer.ui.hooks.components.HookItem
@@ -204,13 +205,14 @@ fun HooksScreen(viewModel: HooksViewModel) {
                 channels = channels,
                 isLoadingChannels = isLoadingChannels,
                 playlists = playlists,
-                onConfirm = { channelId, channelName, playlistId, presetName, isProgressSync, titleKeywords, textKeywords ->
+                onConfirm = { channelId, channelName, notificationType, playlistId, presetName, isProgressSync, titleKeywords, textKeywords ->
                     viewModel.addHook(
                         packageName = configApp.packageName,
                         appName = configApp.appName,
                         playlistId = playlistId,
                         presetName = presetName,
                         isProgressSync = isProgressSync,
+                        notificationType = notificationType,
                         notificationChannelId = channelId,
                         notificationChannelName = channelName,
                         titleKeywords = titleKeywords,
@@ -443,6 +445,23 @@ private fun AppPickerSheet(
         verticalArrangement = Arrangement.spacedBy(2.dp),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp)
     ) {
+        item(key = "all_apps") {
+            // Wildcard hook: matches notifications from ANY app
+            val allApps = remember {
+                AppInfo(
+                    packageName = NotificationHook.ALL_APPS_PACKAGE,
+                    appName = "All apps",
+                    icon = null,
+                    iconBitmap = null
+                )
+            }
+            AppPickerRow(
+                app = allApps,
+                onInfoClick = { onAppSelected(allApps) },
+                modifier = Modifier.animateItem(tween(200))
+            )
+        }
+
         item(key = "picker_header") {
             Row(
                 Modifier

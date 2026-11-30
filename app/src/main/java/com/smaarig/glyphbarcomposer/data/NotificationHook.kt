@@ -68,4 +68,9 @@ data class NotificationHook(
 
     /** Extra metadata (reserved for future use) */
     val extraData: String? = null
-)
+) {
+    companion object {
+        /** Wildcard packageName: the hook matches notifications from ANY app. */
+        const val ALL_APPS_PACKAGE = "*"
+    }
+}

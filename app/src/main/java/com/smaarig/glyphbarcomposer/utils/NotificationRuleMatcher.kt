@@ -23,10 +23,12 @@ object NotificationRuleMatcher {
 
     /**
      * Specificity score of a hook: a precise channel beats a broad category,
-     * and each keyword condition adds specificity. When several hooks match
-     * the same notification, only the most specific ones trigger.
+     * each keyword condition adds specificity, and an app-specific hook always
+     * beats a wildcard ("all apps") hook. When several hooks match the same
+     * notification, only the most specific ones trigger.
      */
     fun specificity(
+        packageName: String,
         channelId: String?,
         titleKeywords: String?,
         textKeywords: String?
@@ -35,6 +37,7 @@ object NotificationRuleMatcher {
         if (!channelId.isNullOrEmpty()) score += 2
         if (!titleKeywords.isNullOrBlank()) score += 1
         if (!textKeywords.isNullOrBlank()) score += 1
+        if (packageName == "*") score -= 3
         return score
     }
 }

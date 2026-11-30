@@ -13,12 +13,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -46,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smaarig.glyphbarcomposer.data.PlaylistWithSteps
+import com.smaarig.glyphbarcomposer.ui.hooks.components.NotificationTypeSelector
 import com.smaarig.glyphbarcomposer.ui.viewmodel.AppInfo
 import com.smaarig.glyphbarcomposer.utils.AppNotificationChannel
 
@@ -59,6 +63,7 @@ fun HookAddSheet(
     onConfirm: (
         channelId: String?,
         channelName: String?,
+        notificationType: String,
         playlistId: Long?,
         presetName: String?,
         isProgressSync: Boolean,
@@ -74,6 +79,8 @@ fun HookAddSheet(
     var isProgressSync by remember { mutableStateOf(isProgressOnly) }
     var titleKeywords by remember { mutableStateOf("") }
     var textKeywords by remember { mutableStateOf("") }
+    var selectedCategoryId by remember { mutableStateOf("ALL") }
+    var selectedChannel by remember { mutableStateOf<AppNotificationChannel?>(null) }
 
     LazyColumn(
         modifier = Modifier
@@ -151,6 +158,50 @@ fun HookAddSheet(
             }
         } else {
             item {
+                SectionLabel("TRIGGER — NOTIFICATION TYPE")
+                Spacer(Modifier.height(8.dp))
+                NotificationTypeSelector(selectedCategoryId) { selectedCategoryId = it }
+            }
+
+            if (isLoadingChannels) {
+                item {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "Loading channels…",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = GbcColors.TextFaint
+                    )
+                }
+            } else if (channels.isNotEmpty()) {
+                item {
+                    Spacer(Modifier.height(8.dp))
+                    SectionLabel("CHANNEL (OPTIONAL — PRECISE CHANNEL WINS OVER CATEGORY)")
+                    Spacer(Modifier.height(8.dp))
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 180.dp)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        ChannelRow(
+                            name = "All channels",
+                            selected = selectedChannel == null,
+                            onClick = { selectedChannel = null }
+                        )
+                        channels.forEach { ch ->
+                            ChannelRow(
+                                name = ch.name,
+                                selected = selectedChannel?.id == ch.id,
+                                onClick = { selectedChannel = ch }
+                            )
+                        }
+                    }
+                }
+            }
+
+            item {
+                Spacer(Modifier.height(16.dp))
                 SectionLabel("PRESET SEQUENCES")
                 Spacer(Modifier.height(8.dp))
             }
@@ -281,7 +332,8 @@ fun HookAddSheet(
                 Button(
                     onClick = {
                         onConfirm(
-                            null, null, selectedPlaylistId, selectedPresetName, isProgressSync,
+                            selectedChannel?.id, selectedChannel?.name, selectedCategoryId,
+                            selectedPlaylistId, selectedPresetName, isProgressSync,
                             titleKeywords, textKeywords
                         )
                     },
@@ -304,6 +356,45 @@ fun HookAddSheet(
                         letterSpacing = 1.sp
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChannelRow(
+    name: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        color = if (selected) GbcColors.SurfaceRaised else GbcColors.SurfaceAlt,
+        shape = GbcShapes.RowSmall,
+        border = BorderStroke(1.dp, if (selected) GbcColors.Accent else GbcColors.Border)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                name,
+                color = if (selected) GbcColors.TextPrimary else GbcColors.TextSecondary,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                fontSize = 13.sp,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = "Selected",
+                    tint = GbcColors.Accent,
+                    modifier = Modifier.size(16.dp)
+                )
             }
         }
     }
