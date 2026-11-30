@@ -27,6 +27,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,7 +59,9 @@ fun HookAddSheet(
         channelName: String?,
         playlistId: Long?,
         presetName: String?,
-        isProgressSync: Boolean
+        isProgressSync: Boolean,
+        titleKeywords: String?,
+        textKeywords: String?
     ) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -66,6 +70,8 @@ fun HookAddSheet(
     var selectedPlaylistId by remember { mutableStateOf<Long?>(null) }
     var selectedPresetName by remember { mutableStateOf<String?>(null) }
     var isProgressSync by remember { mutableStateOf(isProgressOnly) }
+    var titleKeywords by remember { mutableStateOf("") }
+    var textKeywords by remember { mutableStateOf("") }
 
     LazyColumn(
         modifier = Modifier
@@ -190,6 +196,60 @@ fun HookAddSheet(
                     )
                 }
             }
+
+            item {
+                Spacer(Modifier.height(16.dp))
+                SectionLabel("RULES (OPTIONAL)")
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Only trigger when the notification matches. Comma-separated keywords, any match wins (case-insensitive). Empty = all notifications.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFF555555),
+                    modifier = Modifier.padding(horizontal = 8.dp)
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = titleKeywords,
+                    onValueChange = { titleKeywords = it },
+                    label = { Text("Title contains…") },
+                    placeholder = { Text("e.g. sender name: Marie, Boss", color = Color(0xFF555555)) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color(0xFF00C853),
+                        unfocusedBorderColor = Color(0xFF2A2A2A),
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White,
+                        cursorColor = Color.White,
+                        focusedLabelColor = Color(0xFF00C853),
+                        unfocusedLabelColor = Color(0xFF888888),
+                        focusedContainerColor = Color(0xFF1E1E1E),
+                        unfocusedContainerColor = Color(0xFF1A1A1A)
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = textKeywords,
+                    onValueChange = { textKeywords = it },
+                    label = { Text("Text contains…") },
+                    placeholder = { Text("e.g. urgent, call me", color = Color(0xFF555555)) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color(0xFF00C853),
+                        unfocusedBorderColor = Color(0xFF2A2A2A),
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White,
+                        cursorColor = Color.White,
+                        focusedLabelColor = Color(0xFF00C853),
+                        unfocusedLabelColor = Color(0xFF888888),
+                        focusedContainerColor = Color(0xFF1E1E1E),
+                        unfocusedContainerColor = Color(0xFF1A1A1A)
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
 
         item {
@@ -218,7 +278,10 @@ fun HookAddSheet(
 
                 Button(
                     onClick = {
-                        onConfirm(null, null, selectedPlaylistId, selectedPresetName, isProgressSync)
+                        onConfirm(
+                            null, null, selectedPlaylistId, selectedPresetName, isProgressSync,
+                            titleKeywords, textKeywords
+                        )
                     },
                     enabled = isProgressSync || selectedPlaylistId != null || selectedPresetName != null,
                     modifier = Modifier

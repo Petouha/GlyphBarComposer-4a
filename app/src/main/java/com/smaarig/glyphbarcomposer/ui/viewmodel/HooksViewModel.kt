@@ -1,6 +1,5 @@
 package com.smaarig.glyphbarcomposer.ui.viewmodel
 
-import android.Manifest
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -9,18 +8,13 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.net.Uri
 import android.os.Build
-import android.provider.ContactsContract
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.smaarig.glyphbarcomposer.data.ContactBinding
-import com.smaarig.glyphbarcomposer.data.ContactBindingWithPlaylist
 import com.smaarig.glyphbarcomposer.data.NotificationHook
 import com.smaarig.glyphbarcomposer.data.NotificationHookWithPlaylist
 import com.smaarig.glyphbarcomposer.data.PlaylistWithSteps
@@ -58,10 +52,6 @@ class HooksViewModel(
 
     val allPlaylists: StateFlow<List<PlaylistWithSteps>> = repository.allPlaylists
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    val allContactBindings: StateFlow<List<ContactBindingWithPlaylist>> =
-        repository.allContactBindings
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val _installedApps = MutableStateFlow<List<AppInfo>>(emptyList())
     val installedApps: StateFlow<List<AppInfo>> = _installedApps.asStateFlow()
@@ -224,6 +214,8 @@ class HooksViewModel(
         notificationType: String = "ALL",
         notificationChannelId: String? = null,
         notificationChannelName: String? = null,
+        titleKeywords: String? = null,
+        textKeywords: String? = null,
         extraData: String? = null
     ) {
         viewModelScope.launch {
@@ -236,6 +228,8 @@ class HooksViewModel(
                 notificationType = notificationType,
                 notificationChannelId = notificationChannelId,
                 notificationChannelName = notificationChannelName,
+                titleKeywords = titleKeywords?.takeIf { it.isNotBlank() },
+                textKeywords = textKeywords?.takeIf { it.isNotBlank() },
                 extraData = extraData
             )
             repository.saveNotificationHook(hook)
@@ -263,68 +257,6 @@ class HooksViewModel(
 
     fun updateHook(hook: NotificationHook) {
         viewModelScope.launch { repository.saveNotificationHook(hook) }
-    }
-
-    // ─── Contact bindings ─────────────────────────────────────────────────────
-
-    fun hasContactsPermission(): Boolean {
-        val context = getApplication<Application>()
-        return ContextCompat.checkSelfPermission(
-            context, Manifest.permission.READ_CONTACTS
-        ) == PackageManager.PERMISSION_GRANTED
-    }
-
-    /**
-     * Resolves a contact URI returned by the system contact picker into a
-     * stable binding key (canonical lookup URI) + display name.
-     * Returns null if the contact cannot be resolved at all.
-     */
-    suspend fun resolvePickedContact(uri: Uri): Pair<String, String>? =
-        withContext(Dispatchers.IO) {
-            val context = getApplication<Application>()
-            try {
-                context.contentResolver.query(
-                    uri,
-                    arrayOf(
-                        ContactsContract.Contacts._ID,
-                        ContactsContract.Contacts.LOOKUP_KEY,
-                        ContactsContract.Contacts.DISPLAY_NAME
-                    ),
-                    null, null, null
-                )?.use { cursor ->
-                    if (cursor.moveToFirst()) {
-                        val id = cursor.getLong(0)
-                        val lookupKey = cursor.getString(1)
-                        val name = cursor.getString(2)?.ifBlank { null } ?: "Contact $id"
-                        val key = if (!lookupKey.isNullOrEmpty()) {
-                            "content://com.android.contacts/contacts/lookup/$lookupKey/$id"
-                        } else {
-                            "content://com.android.contacts/contact/$id"
-                        }
-                        return@withContext key to name
-                    }
-                }
-            } catch (e: Exception) {
-                // fall through to raw-URI fallback
-            }
-            null
-        }
-
-    fun saveContactBinding(contactId: String, contactName: String, playlistId: Long) {
-        viewModelScope.launch {
-            repository.saveContactBinding(
-                ContactBinding(
-                    contactId = contactId,
-                    contactName = contactName,
-                    playlistId = playlistId
-                )
-            )
-            _testHookResult.value = "\"$contactName\" jouera sa propre séquence"
-        }
-    }
-
-    fun deleteContactBinding(binding: ContactBinding) {
-        viewModelScope.launch { repository.deleteContactBinding(binding) }
     }
 
     /**

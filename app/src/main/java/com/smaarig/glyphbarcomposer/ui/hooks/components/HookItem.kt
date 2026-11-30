@@ -161,6 +161,21 @@ fun HookItem(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+
+                    val rules = buildList {
+                        if (!hook.titleKeywords.isNullOrBlank()) add("title: \"${hook.titleKeywords}\"")
+                        if (!hook.textKeywords.isNullOrBlank()) add("text: \"${hook.textKeywords}\"")
+                    }.joinToString(" · ")
+                    if (rules.isNotEmpty()) {
+                        Text(
+                            text = rules,
+                            color = Color(0xFF00C853).copy(alpha = 0.8f),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
 
                 // Actions

@@ -79,12 +79,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import android.net.Uri
-import com.smaarig.glyphbarcomposer.data.ContactBinding
-import com.smaarig.glyphbarcomposer.data.ContactBindingWithPlaylist
 import com.smaarig.glyphbarcomposer.data.NotificationHookWithPlaylist
-import com.smaarig.glyphbarcomposer.data.PlaylistWithSteps
-import com.smaarig.glyphbarcomposer.ui.hooks.components.ContactBindingsSection
 import com.smaarig.glyphbarcomposer.ui.hooks.components.EmptyHooksView
 import com.smaarig.glyphbarcomposer.ui.hooks.components.HookItem
 import com.smaarig.glyphbarcomposer.ui.hooks.components.HooksHeader
@@ -108,7 +103,6 @@ private sealed interface SheetState {
 @Composable
 fun HooksScreen(viewModel: HooksViewModel) {
     val hooks by viewModel.allHooks.collectAsState(initial = emptyList())
-    val contactBindings by viewModel.allContactBindings.collectAsState(initial = emptyList())
     val isPermissionGranted by viewModel.isPermissionGranted.collectAsState()
     val installedApps by viewModel.installedApps.collectAsState()
     val playlists by viewModel.allPlaylists.collectAsState()
@@ -159,8 +153,6 @@ fun HooksScreen(viewModel: HooksViewModel) {
     ) {
         HooksList(
             hooks = hooks,
-            contactBindings = contactBindings,
-            playlists = playlists,
             isPermissionGranted = isPermissionGranted,
             isBgServiceEnabled = isBgServiceEnabled,
             onAddClick = { sheetState = SheetState.AppPicker },
@@ -168,13 +160,7 @@ fun HooksScreen(viewModel: HooksViewModel) {
             onBgServiceToggle = { viewModel.toggleBackgroundService(it) },
             onDelete = { hookToDelete = it },
             onToggle = { hook, enabled -> viewModel.toggleHook(hook.hook, enabled) },
-            onTest = { viewModel.testHook(it, context) },
-            hasContactsPermission = { viewModel.hasContactsPermission() },
-            resolveContact = { uri -> viewModel.resolvePickedContact(uri) },
-            onSaveContactBinding = { contactId, contactName, playlistId ->
-                viewModel.saveContactBinding(contactId, contactName, playlistId)
-            },
-            onDeleteContactBinding = { binding -> viewModel.deleteContactBinding(binding) }
+            onTest = { viewModel.testHook(it, context) }
         )
     }
 
@@ -216,7 +202,7 @@ fun HooksScreen(viewModel: HooksViewModel) {
                 channels = channels,
                 isLoadingChannels = isLoadingChannels,
                 playlists = playlists,
-                onConfirm = { channelId, channelName, playlistId, presetName, isProgressSync ->
+                onConfirm = { channelId, channelName, playlistId, presetName, isProgressSync, titleKeywords, textKeywords ->
                     viewModel.addHook(
                         packageName = configApp.packageName,
                         appName = configApp.appName,
@@ -224,7 +210,9 @@ fun HooksScreen(viewModel: HooksViewModel) {
                         presetName = presetName,
                         isProgressSync = isProgressSync,
                         notificationChannelId = channelId,
-                        notificationChannelName = channelName
+                        notificationChannelName = channelName,
+                        titleKeywords = titleKeywords,
+                        textKeywords = textKeywords
                     )
                     dismissConfigSheet()
                 },
@@ -278,8 +266,6 @@ fun HooksScreen(viewModel: HooksViewModel) {
 @Composable
 private fun HooksList(
     hooks: List<NotificationHookWithPlaylist>,
-    contactBindings: List<ContactBindingWithPlaylist>,
-    playlists: List<PlaylistWithSteps>,
     isPermissionGranted: Boolean,
     isBgServiceEnabled: Boolean,
     onAddClick: () -> Unit,
@@ -287,11 +273,7 @@ private fun HooksList(
     onBgServiceToggle: (Boolean) -> Unit,
     onDelete: (NotificationHookWithPlaylist) -> Unit,
     onToggle: (NotificationHookWithPlaylist, Boolean) -> Unit,
-    onTest: (NotificationHookWithPlaylist) -> Unit,
-    hasContactsPermission: () -> Boolean,
-    resolveContact: suspend (Uri) -> Pair<String, String>?,
-    onSaveContactBinding: (contactId: String, contactName: String, playlistId: Long) -> Unit,
-    onDeleteContactBinding: (ContactBinding) -> Unit
+    onTest: (NotificationHookWithPlaylist) -> Unit
 ) {
     val listState = rememberLazyListState()
 
@@ -347,19 +329,6 @@ private fun HooksList(
                     onToggle = { enabled -> onToggle(currentHook, enabled) },
                     onTest = { onTest(currentHook) },
                     modifier = Modifier.animateItem(tween(250))
-                )
-            }
-        }
-
-        if (isPermissionGranted) {
-            item(key = "contacts_section") {
-                ContactBindingsSection(
-                    bindings = contactBindings,
-                    playlists = playlists,
-                    hasContactsPermission = hasContactsPermission,
-                    resolveContact = resolveContact,
-                    onSaveBinding = onSaveContactBinding,
-                    onDeleteBinding = onDeleteContactBinding
                 )
             }
         }

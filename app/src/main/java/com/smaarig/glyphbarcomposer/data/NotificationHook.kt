@@ -55,6 +55,17 @@ data class NotificationHook(
     /** Human-readable name of the channel (for display in UI) */
     val notificationChannelName: String? = null,
 
+    /**
+     * Optional rule: comma-separated keywords, notification matches if ANY of them
+     * appears (case-insensitive) in the notification title (EXTRA_TITLE).
+     * Null/blank = no title condition. Essentials-style "from this person" rules
+     * work this way: messaging apps put the sender name in the title.
+     */
+    val titleKeywords: String? = null,
+
+    /** Same as [titleKeywords] but matched against the notification text (EXTRA_TEXT). */
+    val textKeywords: String? = null,
+
     /** Extra metadata (reserved for future use) */
     val extraData: String? = null
 )
