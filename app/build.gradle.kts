@@ -27,8 +27,20 @@ android {
         unitTests.isReturnDefaultValues = true
     }
 
+    signingConfigs {
+        // Stable debug key committed in the repo so every CI build has the
+        // SAME signature -> `adb install -r` updates in place and keeps app
+        // data + permissions (no more forced uninstall).
+        getByName("debug") {
+            storeFile = rootProject.file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
     buildTypes {
         debug {
+            signingConfig = signingConfigs.getByName("debug")
             // Re-enable built-in coverage for the standard report
             enableUnitTestCoverage = true
             enableAndroidTestCoverage = false
