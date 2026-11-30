@@ -1,4 +1,6 @@
 package com.smaarig.glyphbarcomposer.ui.hooks.components
+import com.smaarig.glyphbarcomposer.ui.theme.GbcColors
+import com.smaarig.glyphbarcomposer.ui.theme.GbcShapes
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
@@ -25,13 +27,13 @@ fun HooksHeader(onAddClick: () -> Unit) {
                 onClick = onAddClick,
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(Color.White)
+                    .background(GbcColors.TextPrimary)
                     .size(36.dp)
             ) {
                 Icon(
                     Icons.Default.Add,
                     contentDescription = "Add Hook",
-                    tint = Color.Black,
+                    tint = GbcColors.Background,
                     modifier = Modifier.size(20.dp)
                 )
             }

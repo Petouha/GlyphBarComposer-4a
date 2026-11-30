@@ -1,4 +1,6 @@
 package com.smaarig.glyphbarcomposer.ui.hooks.components
+import com.smaarig.glyphbarcomposer.ui.theme.GbcColors
+import com.smaarig.glyphbarcomposer.ui.theme.GbcShapes
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -90,14 +92,14 @@ fun HookItem(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(GbcShapes.Card)
     ) {
         Surface(
-            color = Color(0xFF111111),
-            shape = RoundedCornerShape(24.dp),
+            color = GbcColors.Surface,
+            shape = GbcShapes.Card,
             border = BorderStroke(
                 1.dp,
-                if (hook.isEnabled) Color(0xFF00C853) else Color(0xFF222222)
+                if (hook.isEnabled) GbcColors.Accent else GbcColors.Border
             ),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -110,7 +112,7 @@ fun HookItem(
                     modifier = Modifier
                         .size(52.dp)
                         .clip(CircleShape)
-                        .background(if (hook.isEnabled) Color(0xFF1A1A1A) else Color(0xFF0A0A0A)),
+                        .background(if (hook.isEnabled) GbcColors.SurfaceRaised else GbcColors.SurfaceDeep),
                     contentAlignment = Alignment.Center
                 ) {
                     if (appIcon != null) {
@@ -120,12 +122,12 @@ fun HookItem(
                             modifier = Modifier
                                 .size(52.dp)
                                 .clip(CircleShape)
-                                .background(Color.Black)
+                                .background(GbcColors.Background)
                         )
                     } else {
                         Text(
                             text = hook.appName.firstOrNull()?.uppercase() ?: "?",
-                            color = Color(0xFF888888),
+                            color = GbcColors.TextMuted,
                             fontWeight = FontWeight.Black,
                             fontSize = 20.sp
                         )
@@ -138,7 +140,7 @@ fun HookItem(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = hook.appName,
-                        color = if (hook.isEnabled) Color.White else Color.Gray,
+                        color = if (hook.isEnabled) GbcColors.TextPrimary else GbcColors.TextSecondary,
                         fontWeight = FontWeight.Black,
                         fontSize = 16.sp,
                         maxLines = 1,
@@ -155,7 +157,7 @@ fun HookItem(
 
                     Text(
                         text = subtitle,
-                        color = if (hook.isEnabled) Color.Gray else Color(0xFF444444),
+                        color = if (hook.isEnabled) GbcColors.TextSecondary else GbcColors.TextPlaceholder,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
@@ -169,7 +171,7 @@ fun HookItem(
                     if (rules.isNotEmpty()) {
                         Text(
                             text = rules,
-                            color = Color(0xFF00C853).copy(alpha = 0.8f),
+                            color = GbcColors.Accent.copy(alpha = 0.8f),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -203,14 +205,14 @@ fun HookItem(
                         if (isTesting) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(16.dp),
-                                color = Color(0xFFFFD54F),
+                                color = GbcColors.WarningAlt,
                                 strokeWidth = 2.dp
                             )
                         } else {
                             Icon(
                                 imageVector = Icons.Default.Science,
                                 contentDescription = "Test",
-                                tint = if (hook.isEnabled) Color(0xFFFFEB3B) else Color(0xFF333333),
+                                tint = if (hook.isEnabled) GbcColors.Warning else GbcColors.BorderStrong,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -224,7 +226,7 @@ fun HookItem(
                         Icon(
                             imageVector = Icons.Default.Delete,
                             contentDescription = "Delete",
-                            tint = Color(0xFFFF5252).copy(alpha = 0.8f),
+                            tint = GbcColors.Danger.copy(alpha = 0.8f),
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -243,11 +245,11 @@ fun HookItem(
                             }
                         },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
-                            checkedTrackColor = Color(0xFF00C853),
-                            uncheckedThumbColor = Color(0xFF555555),
-                            uncheckedTrackColor = Color(0xFF1A1A1A),
-                            uncheckedBorderColor = Color(0xFF333333)
+                            checkedThumbColor = GbcColors.TextPrimary,
+                            checkedTrackColor = GbcColors.Accent,
+                            uncheckedThumbColor = GbcColors.TextDisabled,
+                            uncheckedTrackColor = GbcColors.SurfaceRaised,
+                            uncheckedBorderColor = GbcColors.BorderStrong
                         ),
                         modifier = Modifier.scale(0.85f)
                     )

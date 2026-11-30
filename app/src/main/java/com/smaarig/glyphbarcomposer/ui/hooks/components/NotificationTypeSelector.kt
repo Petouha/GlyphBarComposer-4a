@@ -1,4 +1,6 @@
 package com.smaarig.glyphbarcomposer.ui.hooks.components
+import com.smaarig.glyphbarcomposer.ui.theme.GbcColors
+import com.smaarig.glyphbarcomposer.ui.theme.GbcShapes
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -62,8 +64,8 @@ fun NotificationTypeSelector(
             val isSelected = category.id == selectedCategoryId
             Surface(
                 onClick = { onCategorySelected(category.id) },
-                color = if (isSelected) Color.White else Color(0xFF2A2A2A),
-                shape = RoundedCornerShape(12.dp),
+                color = if (isSelected) GbcColors.TextPrimary else GbcColors.BorderInput,
+                shape = GbcShapes.Field,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -73,13 +75,13 @@ fun NotificationTypeSelector(
                     Icon(
                         category.icon,
                         contentDescription = null,
-                        tint = if (isSelected) Color.Black else Color.Gray,
+                        tint = if (isSelected) GbcColors.Background else GbcColors.TextSecondary,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         category.label,
-                        color = if (isSelected) Color.Black else Color.White,
+                        color = if (isSelected) GbcColors.Background else GbcColors.TextPrimary,
                         fontSize = 12.sp
                     )
                 }

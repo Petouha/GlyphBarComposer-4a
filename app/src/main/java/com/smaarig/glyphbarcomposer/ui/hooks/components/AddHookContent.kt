@@ -1,4 +1,6 @@
 package com.smaarig.glyphbarcomposer.ui.hooks.components
+import com.smaarig.glyphbarcomposer.ui.theme.GbcColors
+import com.smaarig.glyphbarcomposer.ui.theme.GbcShapes
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -87,14 +89,14 @@ fun AddHookContent(
         ) {
             Text(
                 if (step == 1) "SELECT APP" else "CONFIGURE HOOK",
-                color = Color.White,
+                color = GbcColors.TextPrimary,
                 fontSize = 20.sp,
                 fontFamily = nothingFont,
                 fontWeight = FontWeight.Bold
             )
             if (step == 2) {
                 TextButton(onClick = { step = 1 }) {
-                    Text("BACK", color = Color.Gray, fontFamily = nothingFont)
+                    Text("BACK", color = GbcColors.TextSecondary, fontFamily = nothingFont)
                 }
             }
         }
@@ -118,24 +120,24 @@ fun AddHookContent(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("Search apps...", color = Color.Gray) },
+                        placeholder = { Text("Search apps...", color = GbcColors.TextSecondary) },
                         leadingIcon = {
                             Icon(
                                 Icons.Default.Search,
                                 contentDescription = null,
-                                tint = Color.Gray
+                                tint = GbcColors.TextSecondary
                             )
                         },
                         colors = TextFieldDefaults.colors(
-                            focusedContainerColor = Color(0xFF2A2A2A),
-                            unfocusedContainerColor = Color(0xFF2A2A2A),
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            cursorColor = Color.White,
+                            focusedContainerColor = GbcColors.BorderInput,
+                            unfocusedContainerColor = GbcColors.BorderInput,
+                            focusedTextColor = GbcColors.TextPrimary,
+                            unfocusedTextColor = GbcColors.TextPrimary,
+                            cursorColor = GbcColors.TextPrimary,
                             focusedIndicatorColor = Color.Transparent,
                             unfocusedIndicatorColor = Color.Transparent
                         ),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = GbcShapes.Field
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     AppSelector(filteredApps, selectedApp) {
@@ -155,14 +157,14 @@ fun AddHookContent(
                                 )
                             }
                             Spacer(modifier = Modifier.width(12.dp))
-                            Text(it.appName, color = Color.White, fontWeight = FontWeight.Bold)
+                            Text(it.appName, color = GbcColors.TextPrimary, fontWeight = FontWeight.Bold)
                         }
                     }
 
                     Spacer(modifier = Modifier.height(24.dp))
                     Text(
                         "NOTIFICATION TYPE",
-                        color = Color.Gray,
+                        color = GbcColors.TextSecondary,
                         fontSize = 12.sp,
                         fontFamily = nothingFont
                     )
@@ -172,7 +174,7 @@ fun AddHookContent(
                     Spacer(modifier = Modifier.height(24.dp))
                     Text(
                         "GLYPH SEQUENCE",
-                        color = Color.Gray,
+                        color = GbcColors.TextSecondary,
                         fontSize = 12.sp,
                         fontFamily = nothingFont
                     )
@@ -185,11 +187,11 @@ fun AddHookContent(
                             checked = isProgressSync,
                             onCheckedChange = { isProgressSync = it },
                             colors = CheckboxDefaults.colors(
-                                checkedColor = Color.White,
-                                checkmarkColor = Color.Black
+                                checkedColor = GbcColors.TextPrimary,
+                                checkmarkColor = GbcColors.Background
                             )
                         )
-                        Text("Sync with progress bar", color = Color.White, fontSize = 14.sp)
+                        Text("Sync with progress bar", color = GbcColors.TextPrimary, fontSize = 14.sp)
                     }
 
                     Spacer(modifier = Modifier.height(32.dp))
@@ -207,14 +209,14 @@ fun AddHookContent(
                         modifier = Modifier.fillMaxWidth(),
                         enabled = selectedApp != null && selectedPlaylist != null,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.White,
-                            disabledContainerColor = Color.Gray
+                            containerColor = GbcColors.TextPrimary,
+                            disabledContainerColor = GbcColors.TextSecondary
                         ),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = GbcShapes.Field
                     ) {
                         Text(
                             "CREATE HOOK",
-                            color = Color.Black,
+                            color = GbcColors.Background,
                             fontFamily = nothingFont,
                             fontWeight = FontWeight.Bold
                         )
@@ -231,8 +233,8 @@ fun AppSelector(apps: List<AppInfo>, selected: AppInfo?, onSelect: (AppInfo) -> 
         items(apps) { app ->
             Surface(
                 onClick = { onSelect(app) },
-                color = if (selected?.packageName == app.packageName) Color(0xFF333333) else Color.Transparent,
-                shape = RoundedCornerShape(12.dp),
+                color = if (selected?.packageName == app.packageName) GbcColors.BorderStrong else Color.Transparent,
+                shape = GbcShapes.Field,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -248,13 +250,13 @@ fun AppSelector(apps: List<AppInfo>, selected: AppInfo?, onSelect: (AppInfo) -> 
                         )
                     }
                     Spacer(modifier = Modifier.width(16.dp))
-                    Text(app.appName, color = Color.White, fontWeight = FontWeight.Medium)
+                    Text(app.appName, color = GbcColors.TextPrimary, fontWeight = FontWeight.Medium)
                 }
             }
         }
         if (apps.isEmpty()) {
             item {
-                Text("No apps found", color = Color.Gray, modifier = Modifier.padding(16.dp))
+                Text("No apps found", color = GbcColors.TextSecondary, modifier = Modifier.padding(16.dp))
             }
         }
     }
@@ -270,8 +272,8 @@ fun PlaylistSelector(
         items(playlists) { playlist ->
             Surface(
                 onClick = { onSelect(playlist) },
-                color = if (selected?.playlist?.id == playlist.playlist.id) Color(0xFF333333) else Color.Transparent,
-                shape = RoundedCornerShape(8.dp),
+                color = if (selected?.playlist?.id == playlist.playlist.id) GbcColors.BorderStrong else Color.Transparent,
+                shape = GbcShapes.Chip,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -281,11 +283,11 @@ fun PlaylistSelector(
                     Icon(
                         Icons.Default.MusicNote,
                         contentDescription = null,
-                        tint = Color.Gray,
+                        tint = GbcColors.TextSecondary,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(16.dp))
-                    Text(playlist.playlist.name, color = Color.White)
+                    Text(playlist.playlist.name, color = GbcColors.TextPrimary)
                 }
             }
         }
@@ -293,7 +295,7 @@ fun PlaylistSelector(
             item {
                 Text(
                     "No sequences found in library",
-                    color = Color.Gray,
+                    color = GbcColors.TextSecondary,
                     modifier = Modifier.padding(16.dp)
                 )
             }

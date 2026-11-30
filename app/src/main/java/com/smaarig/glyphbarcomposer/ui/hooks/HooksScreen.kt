@@ -1,4 +1,6 @@
 package com.smaarig.glyphbarcomposer.ui.hooks
+import com.smaarig.glyphbarcomposer.ui.theme.GbcColors
+import com.smaarig.glyphbarcomposer.ui.theme.GbcShapes
 
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -149,7 +151,7 @@ fun HooksScreen(viewModel: HooksViewModel) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(GbcColors.Background)
     ) {
         HooksList(
             hooks = hooks,
@@ -169,8 +171,8 @@ fun HooksScreen(viewModel: HooksViewModel) {
         ModalBottomSheet(
             onDismissRequest = { sheetState = null },
             sheetState = pickerSheetState,
-            containerColor = Color(0xFF141414),
-            dragHandle = { BottomSheetDefaults.DragHandle(color = Color(0xFF444444)) }
+            containerColor = GbcColors.Sheet,
+            dragHandle = { BottomSheetDefaults.DragHandle(color = GbcColors.DragHandle) }
         ) {
             AppPickerSheet(
                 apps = installedApps,
@@ -194,8 +196,8 @@ fun HooksScreen(viewModel: HooksViewModel) {
                 sheetState = null
             },
             sheetState = configSheetState,
-            containerColor = Color(0xFF141414),
-            dragHandle = { BottomSheetDefaults.DragHandle(color = Color(0xFF444444)) }
+            containerColor = GbcColors.Sheet,
+            dragHandle = { BottomSheetDefaults.DragHandle(color = GbcColors.DragHandle) }
         ) {
             HookAddSheet(
                 selectedApp = configApp,
@@ -235,11 +237,11 @@ fun HooksScreen(viewModel: HooksViewModel) {
     if (hookToDelete != null) {
         AlertDialog(
             onDismissRequest = { hookToDelete = null },
-            title = { Text("Delete Hook?", color = Color.White, fontWeight = FontWeight.Bold) },
+            title = { Text("Delete Hook?", color = GbcColors.TextPrimary, fontWeight = FontWeight.Bold) },
             text = {
                 Text(
                     "This will stop Glyph effects for ${hookToDelete?.hook?.appName}.",
-                    color = Color.Gray
+                    color = GbcColors.TextSecondary
                 )
             },
             confirmButton = {
@@ -247,16 +249,16 @@ fun HooksScreen(viewModel: HooksViewModel) {
                     hookToDelete?.let { viewModel.deleteHook(it.hook) }
                     hookToDelete = null
                 }) {
-                    Text("DELETE", color = Color(0xFFFF5252), fontWeight = FontWeight.Black)
+                    Text("DELETE", color = GbcColors.Danger, fontWeight = FontWeight.Black)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { hookToDelete = null }) {
-                    Text("CANCEL", color = Color.Gray)
+                    Text("CANCEL", color = GbcColors.TextSecondary)
                 }
             },
-            containerColor = Color(0xFF111111),
-            shape = RoundedCornerShape(28.dp)
+            containerColor = GbcColors.Surface,
+            shape = GbcShapes.Dialog
         )
     }
 }
@@ -348,9 +350,9 @@ private fun BackgroundServiceCard(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        color = Color(0xFF111111),
-        shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(1.dp, if (isEnabled) Color(0xFF00C853) else Color(0xFF222222)),
+        color = GbcColors.Surface,
+        shape = GbcShapes.Card,
+        border = BorderStroke(1.dp, if (isEnabled) GbcColors.Accent else GbcColors.Border),
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
@@ -361,13 +363,13 @@ private fun BackgroundServiceCard(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .background(if (isEnabled) Color(0xFF00C853).copy(0.15f) else Color(0xFF1A1A1A)),
+                    .background(if (isEnabled) GbcColors.Accent.copy(0.15f) else GbcColors.SurfaceRaised),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = if (isEnabled) Icons.Default.CloudSync else Icons.Default.CloudOff,
                     contentDescription = null,
-                    tint = if (isEnabled) Color(0xFF00C853) else Color.Gray,
+                    tint = if (isEnabled) GbcColors.Accent else GbcColors.TextSecondary,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -377,14 +379,14 @@ private fun BackgroundServiceCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "Background Persistence",
-                    color = Color.White,
+                    color = GbcColors.TextPrimary,
                     fontWeight = FontWeight.Black,
                     fontSize = 15.sp
                 )
                 Text(
                     if (isEnabled) "Active: Hooks run while app is closed"
                     else "Inactive: Hooks stop if app is closed",
-                    color = Color.Gray,
+                    color = GbcColors.TextSecondary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -394,11 +396,11 @@ private fun BackgroundServiceCard(
                 checked = isEnabled,
                 onCheckedChange = onToggle,
                 colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.White,
-                    checkedTrackColor = Color(0xFF00C853),
-                    uncheckedThumbColor = Color.Gray,
-                    uncheckedTrackColor = Color(0xFF1A1A1A),
-                    uncheckedBorderColor = Color(0xFF333333)
+                    checkedThumbColor = GbcColors.TextPrimary,
+                    checkedTrackColor = GbcColors.Accent,
+                    uncheckedThumbColor = GbcColors.TextSecondary,
+                    uncheckedTrackColor = GbcColors.SurfaceRaised,
+                    uncheckedBorderColor = GbcColors.BorderStrong
                 ),
                 modifier = Modifier.scale(0.8f)
             )
@@ -453,10 +455,10 @@ private fun AppPickerSheet(
                     "Select App",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.White
+                    color = GbcColors.TextPrimary
                 )
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Default.Close, contentDescription = "Close", tint = Color(0xFF888888))
+                    Icon(Icons.Default.Close, contentDescription = "Close", tint = GbcColors.TextMuted)
                 }
             }
         }
@@ -465,29 +467,29 @@ private fun AppPickerSheet(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Search apps…", color = Color(0xFF666666)) },
+                placeholder = { Text("Search apps…", color = GbcColors.TextFaint) },
                 leadingIcon = {
-                    Icon(Icons.Default.Search, contentDescription = null, tint = Color(0xFF888888))
+                    Icon(Icons.Default.Search, contentDescription = null, tint = GbcColors.TextMuted)
                 },
                 trailingIcon = if (query.isNotEmpty()) {
                     {
                         IconButton(onClick = { query = "" }) {
-                            Icon(Icons.Default.Clear, contentDescription = "Clear", tint = Color(0xFF888888))
+                            Icon(Icons.Default.Clear, contentDescription = "Clear", tint = GbcColors.TextMuted)
                         }
                     }
                 } else null,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-                shape = RoundedCornerShape(12.dp),
+                shape = GbcShapes.Field,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color(0xFF444444),
-                    unfocusedBorderColor = Color(0xFF2A2A2A),
-                    focusedTextColor = Color.White,
-                    unfocusedTextColor = Color.White,
-                    cursorColor = Color.White,
-                    focusedContainerColor = Color(0xFF1E1E1E),
-                    unfocusedContainerColor = Color(0xFF1A1A1A)
+                    focusedBorderColor = GbcColors.TextPlaceholder,
+                    unfocusedBorderColor = GbcColors.BorderInput,
+                    focusedTextColor = GbcColors.TextPrimary,
+                    unfocusedTextColor = GbcColors.TextPrimary,
+                    cursorColor = GbcColors.TextPrimary,
+                    focusedContainerColor = GbcColors.FieldFocused,
+                    unfocusedContainerColor = GbcColors.SurfaceRaised
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -497,7 +499,7 @@ private fun AppPickerSheet(
             Text(
                 "Tap an app to set up its notification hook",
                 style = MaterialTheme.typography.bodySmall,
-                color = Color(0xFF555555),
+                color = GbcColors.TextDisabled,
                 modifier = Modifier.padding(top = 6.dp, bottom = 8.dp)
             )
         }
@@ -510,7 +512,7 @@ private fun AppPickerSheet(
                         .padding(top = 48.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("No apps found", color = Color(0xFF444444))
+                    Text("No apps found", color = GbcColors.TextPlaceholder)
                 }
             }
         } else {
@@ -551,7 +553,7 @@ private fun AppPickerRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(GbcShapes.RowSmall)
             .combinedClickable(onClick = onInfoClick, onLongClick = onInfoClick)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -566,7 +568,7 @@ private fun AppPickerRow(
                 text = app.appName,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
-                color = Color.White,
+                color = GbcColors.TextPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -575,17 +577,17 @@ private fun AppPickerRow(
                 Text(
                     text = "Progress sync only",
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFF00BFA5)
+                    color = GbcColors.AccentSoft
                 )
             }
         }
 
         if (app.isProgressOnly) {
-            Surface(shape = CircleShape, color = Color(0xFF00BFA5).copy(alpha = 0.12f)) {
+            Surface(shape = CircleShape, color = GbcColors.AccentSoft.copy(alpha = 0.12f)) {
                 Text(
                     text = "Media",
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFF00BFA5),
+                    color = GbcColors.AccentSoft,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                 )
             }
@@ -595,7 +597,7 @@ private fun AppPickerRow(
             Icon(
                 imageVector = Icons.Outlined.Info,
                 contentDescription = "Configure ${app.appName}",
-                tint = Color(0xFF666666),
+                tint = GbcColors.TextFaint,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -616,8 +618,8 @@ private fun AppIconComposable(
         modifier = Modifier
             .size(size)
             .clip(CircleShape)
-            .background(Color(0xFF111111))
-            .border(1.dp, Color(0xFF222222), CircleShape),
+            .background(GbcColors.Surface)
+            .border(1.dp, GbcColors.Border, CircleShape),
         contentAlignment = Alignment.Center
     ) {
         if (bitmap != null) {
@@ -632,7 +634,7 @@ private fun AppIconComposable(
             Text(
                 text = appName.firstOrNull()?.uppercase() ?: "?",
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color(0xFF888888),
+                color = GbcColors.TextMuted,
                 fontWeight = FontWeight.Black,
                 fontFamily = nothingFont
             )

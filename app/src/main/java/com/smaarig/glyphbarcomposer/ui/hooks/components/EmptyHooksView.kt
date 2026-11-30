@@ -1,4 +1,6 @@
 package com.smaarig.glyphbarcomposer.ui.hooks.components
+import com.smaarig.glyphbarcomposer.ui.theme.GbcColors
+import com.smaarig.glyphbarcomposer.ui.theme.GbcShapes
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -39,14 +41,14 @@ fun EmptyHooksView() {
             modifier = Modifier
                 .size(80.dp)
                 .clip(CircleShape)
-                .background(Color(0xFF111111)),
+                .background(GbcColors.Surface),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 Icons.Default.LinkOff,
                 contentDescription = null,
                 modifier = Modifier.size(32.dp),
-                tint = Color.Gray
+                tint = GbcColors.TextSecondary
             )
         }
         Spacer(modifier = Modifier.height(32.dp))
@@ -54,7 +56,7 @@ fun EmptyHooksView() {
             "NO ACTIVE HOOKS",
             style = MaterialTheme.typography.headlineSmall,
             fontFamily = nothingFont,
-            color = Color.White,
+            color = GbcColors.TextPrimary,
             fontWeight = FontWeight.Black,
             letterSpacing = 2.sp
         )
@@ -62,7 +64,7 @@ fun EmptyHooksView() {
         Text(
             "Hook your notifications to custom Glyph sequences and make every alert unique.",
             textAlign = TextAlign.Center,
-            color = Color.Gray,
+            color = GbcColors.TextSecondary,
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
             lineHeight = 20.sp,

@@ -1,4 +1,6 @@
 package com.smaarig.glyphbarcomposer.ui.screens
+import com.smaarig.glyphbarcomposer.ui.theme.GbcColors
+import com.smaarig.glyphbarcomposer.ui.theme.GbcShapes
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -76,7 +78,7 @@ fun HookAddSheet(
     LazyColumn(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color.Black)
+            .background(GbcColors.Background)
             .navigationBarsPadding(),
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -86,7 +88,7 @@ fun HookAddSheet(
                 text = "ADD HOOK — ${selectedApp.appName.uppercase()}",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Black,
-                color = Color.White,
+                color = GbcColors.TextPrimary,
                 fontFamily = com.smaarig.glyphbarcomposer.ui.theme.nothingFont,
                 letterSpacing = 2.sp
             )
@@ -96,10 +98,10 @@ fun HookAddSheet(
         if (isProgressOnly) {
             item {
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = Color(0xFF111111),
+                    shape = GbcShapes.Row,
+                    color = GbcColors.Surface,
                     modifier = Modifier.fillMaxWidth(),
-                    border = BorderStroke(1.dp, Color(0xFF00C853).copy(alpha = 0.5f))
+                    border = BorderStroke(1.dp, GbcColors.Accent.copy(alpha = 0.5f))
                 ) {
                     Row(
                         Modifier.padding(20.dp),
@@ -110,26 +112,26 @@ fun HookAddSheet(
                             modifier = Modifier
                                 .size(44.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFF00C853).copy(alpha = 0.15f)),
+                                .background(GbcColors.Accent.copy(alpha = 0.15f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 Icons.Default.Sync,
                                 contentDescription = null,
-                                tint = Color(0xFF00C853),
+                                tint = GbcColors.Accent,
                                 modifier = Modifier.size(24.dp)
                             )
                         }
                         Column {
                             Text(
                                 "Sync Progress Bar",
-                                color = Color.White,
+                                color = GbcColors.TextPrimary,
                                 fontWeight = FontWeight.Black,
                                 fontSize = 15.sp
                             )
                             Text(
                                 "is selected for ${selectedApp.appName}",
-                                color = Color.Gray,
+                                color = GbcColors.TextSecondary,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -143,7 +145,7 @@ fun HookAddSheet(
                 Text(
                     "Media apps automatically sync their progress to your Glyph lights. No sequence selection needed.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF555555),
+                    color = GbcColors.TextDisabled,
                     modifier = Modifier.padding(horizontal = 8.dp)
                 )
             }
@@ -177,7 +179,7 @@ fun HookAddSheet(
                     Text(
                         "No sequences yet. Create one in the Composer tab first.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFFF5252),
+                        color = GbcColors.Danger,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -204,7 +206,7 @@ fun HookAddSheet(
                 Text(
                     "Only trigger when the notification matches. Comma-separated keywords, any match wins (case-insensitive). Empty = all notifications.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF555555),
+                    color = GbcColors.TextDisabled,
                     modifier = Modifier.padding(horizontal = 8.dp)
                 )
                 Spacer(Modifier.height(8.dp))
@@ -212,19 +214,19 @@ fun HookAddSheet(
                     value = titleKeywords,
                     onValueChange = { titleKeywords = it },
                     label = { Text("Title contains…") },
-                    placeholder = { Text("e.g. sender name: Marie, Boss", color = Color(0xFF555555)) },
+                    placeholder = { Text("e.g. sender name: Marie, Boss", color = GbcColors.TextDisabled) },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = GbcShapes.Field,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF00C853),
-                        unfocusedBorderColor = Color(0xFF2A2A2A),
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        cursorColor = Color.White,
-                        focusedLabelColor = Color(0xFF00C853),
-                        unfocusedLabelColor = Color(0xFF888888),
-                        focusedContainerColor = Color(0xFF1E1E1E),
-                        unfocusedContainerColor = Color(0xFF1A1A1A)
+                        focusedBorderColor = GbcColors.Accent,
+                        unfocusedBorderColor = GbcColors.BorderInput,
+                        focusedTextColor = GbcColors.TextPrimary,
+                        unfocusedTextColor = GbcColors.TextPrimary,
+                        cursorColor = GbcColors.TextPrimary,
+                        focusedLabelColor = GbcColors.Accent,
+                        unfocusedLabelColor = GbcColors.TextMuted,
+                        focusedContainerColor = GbcColors.FieldFocused,
+                        unfocusedContainerColor = GbcColors.SurfaceRaised
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -233,19 +235,19 @@ fun HookAddSheet(
                     value = textKeywords,
                     onValueChange = { textKeywords = it },
                     label = { Text("Text contains…") },
-                    placeholder = { Text("e.g. urgent, call me", color = Color(0xFF555555)) },
+                    placeholder = { Text("e.g. urgent, call me", color = GbcColors.TextDisabled) },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = GbcShapes.Field,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF00C853),
-                        unfocusedBorderColor = Color(0xFF2A2A2A),
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        cursorColor = Color.White,
-                        focusedLabelColor = Color(0xFF00C853),
-                        unfocusedLabelColor = Color(0xFF888888),
-                        focusedContainerColor = Color(0xFF1E1E1E),
-                        unfocusedContainerColor = Color(0xFF1A1A1A)
+                        focusedBorderColor = GbcColors.Accent,
+                        unfocusedBorderColor = GbcColors.BorderInput,
+                        focusedTextColor = GbcColors.TextPrimary,
+                        unfocusedTextColor = GbcColors.TextPrimary,
+                        cursorColor = GbcColors.TextPrimary,
+                        focusedLabelColor = GbcColors.Accent,
+                        unfocusedLabelColor = GbcColors.TextMuted,
+                        focusedContainerColor = GbcColors.FieldFocused,
+                        unfocusedContainerColor = GbcColors.SurfaceRaised
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -264,9 +266,9 @@ fun HookAddSheet(
                     modifier = Modifier
                         .weight(1f)
                         .height(52.dp),
-                    shape = RoundedCornerShape(26.dp),
-                    border = BorderStroke(1.dp, Color(0xFF333333)),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.Gray)
+                    shape = GbcShapes.Button,
+                    border = BorderStroke(1.dp, GbcColors.BorderStrong),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = GbcColors.TextSecondary)
                 ) {
                     Text(
                         "CANCEL",
@@ -287,12 +289,12 @@ fun HookAddSheet(
                     modifier = Modifier
                         .weight(1f)
                         .height(52.dp),
-                    shape = RoundedCornerShape(26.dp),
+                    shape = GbcShapes.Button,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.White,
-                        contentColor = Color.Black,
-                        disabledContainerColor = Color(0xFF1A1A1A),
-                        disabledContentColor = Color(0xFF444444)
+                        containerColor = GbcColors.TextPrimary,
+                        contentColor = GbcColors.Background,
+                        disabledContainerColor = GbcColors.SurfaceRaised,
+                        disabledContentColor = GbcColors.TextPlaceholder
                     )
                 ) {
                     Text(
@@ -311,7 +313,7 @@ fun HookAddSheet(
 private fun SectionLabel(text: String) {
     Text(
         text = text,
-        color = Color(0xFF666666),
+        color = GbcColors.TextFaint,
         fontSize = 11.sp,
         fontWeight = FontWeight.Black,
         letterSpacing = 1.sp
@@ -329,9 +331,9 @@ private fun PlaylistRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        color = if (selected) Color(0xFF1A1A1A) else Color(0xFF080808),
-        shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(1.dp, if (selected) Color(0xFF00C853) else Color(0xFF111111))
+        color = if (selected) GbcColors.SurfaceRaised else GbcColors.SurfaceAlt,
+        shape = GbcShapes.Row,
+        border = BorderStroke(1.dp, if (selected) GbcColors.Accent else GbcColors.Surface)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -341,13 +343,13 @@ private fun PlaylistRow(
             Column(Modifier.weight(1f)) {
                 Text(
                     name,
-                    color = if (selected) Color.White else Color.Gray,
+                    color = if (selected) GbcColors.TextPrimary else GbcColors.TextSecondary,
                     fontWeight = FontWeight.Black,
                     fontSize = 14.sp
                 )
                 Text(
                     subtitle,
-                    color = if (selected) Color(0xFF00C853).copy(alpha = 0.7f) else Color(0xFF444444),
+                    color = if (selected) GbcColors.Accent.copy(alpha = 0.7f) else GbcColors.TextPlaceholder,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -356,7 +358,7 @@ private fun PlaylistRow(
                 Icon(
                     imageVector = Icons.Default.Check,
                     contentDescription = "Selected",
-                    tint = Color(0xFF00C853),
+                    tint = GbcColors.Accent,
                     modifier = Modifier.size(20.dp)
                 )
             }

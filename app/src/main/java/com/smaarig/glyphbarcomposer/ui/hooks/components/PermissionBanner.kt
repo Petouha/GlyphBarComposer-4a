@@ -1,4 +1,6 @@
 package com.smaarig.glyphbarcomposer.ui.hooks.components
+import com.smaarig.glyphbarcomposer.ui.theme.GbcColors
+import com.smaarig.glyphbarcomposer.ui.theme.GbcShapes
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
@@ -31,9 +33,9 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun PermissionBanner(onGrantClick: () -> Unit) {
     Surface(
-        color = Color(0xFF111111),
-        shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(1.dp, Color(0xFF332222)),
+        color = GbcColors.Surface,
+        shape = GbcShapes.Card,
+        border = BorderStroke(1.dp, GbcColors.DangerSurface),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -49,7 +51,7 @@ fun PermissionBanner(onGrantClick: () -> Unit) {
                 Icon(
                     Icons.Default.WarningAmber,
                     contentDescription = null,
-                    tint = Color(0xFFFF5252),
+                    tint = GbcColors.Danger,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -57,13 +59,13 @@ fun PermissionBanner(onGrantClick: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "Notification Access Required",
-                    color = Color.White,
+                    color = GbcColors.TextPrimary,
                     fontWeight = FontWeight.Black,
                     fontSize = 14.sp
                 )
                 Text(
                     "Enable access to sync glyphs with notifications.",
-                    color = Color.Gray,
+                    color = GbcColors.TextSecondary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -71,10 +73,10 @@ fun PermissionBanner(onGrantClick: () -> Unit) {
             Button(
                 onClick = onGrantClick,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White,
-                    contentColor = Color.Black
+                    containerColor = GbcColors.TextPrimary,
+                    contentColor = GbcColors.Background
                 ),
-                shape = RoundedCornerShape(12.dp),
+                shape = GbcShapes.Field,
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
                 modifier = Modifier.height(36.dp)
             ) {
