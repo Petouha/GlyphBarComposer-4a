@@ -513,11 +513,14 @@ class GlyphNotificationListenerService : NotificationListenerService() {
 
         // MessagingStyle: each message carries the sender as a Person
         try {
-            val messages = Notification.MessagingStyle.extractMessagesFromBundle(extras)
-            messages?.forEach { msg ->
-                @Suppress("DEPRECATION")
-                val person = msg.person
-                if (person != null) addPersonKeys(person, keys)
+            @Suppress("DEPRECATION")
+            val messages = extras.getParcelableArray(Notification.EXTRA_MESSAGES)
+            messages?.forEach { m ->
+                if (m is Notification.MessagingStyle.Message) {
+                    @Suppress("DEPRECATION")
+                    val person = m.person
+                    if (person != null) addPersonKeys(person, keys)
+                }
             }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to read MessagingStyle messages: ${e.message}")

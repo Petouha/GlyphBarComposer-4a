@@ -79,7 +79,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import android.net.Uri
+import com.smaarig.glyphbarcomposer.data.ContactBinding
+import com.smaarig.glyphbarcomposer.data.ContactBindingWithPlaylist
 import com.smaarig.glyphbarcomposer.data.NotificationHookWithPlaylist
+import com.smaarig.glyphbarcomposer.data.PlaylistWithSteps
 import com.smaarig.glyphbarcomposer.ui.hooks.components.ContactBindingsSection
 import com.smaarig.glyphbarcomposer.ui.hooks.components.EmptyHooksView
 import com.smaarig.glyphbarcomposer.ui.hooks.components.HookItem
@@ -155,6 +159,8 @@ fun HooksScreen(viewModel: HooksViewModel) {
     ) {
         HooksList(
             hooks = hooks,
+            contactBindings = contactBindings,
+            playlists = playlists,
             isPermissionGranted = isPermissionGranted,
             isBgServiceEnabled = isBgServiceEnabled,
             onAddClick = { sheetState = SheetState.AppPicker },
@@ -162,7 +168,13 @@ fun HooksScreen(viewModel: HooksViewModel) {
             onBgServiceToggle = { viewModel.toggleBackgroundService(it) },
             onDelete = { hookToDelete = it },
             onToggle = { hook, enabled -> viewModel.toggleHook(hook.hook, enabled) },
-            onTest = { viewModel.testHook(it, context) }
+            onTest = { viewModel.testHook(it, context) },
+            hasContactsPermission = { viewModel.hasContactsPermission() },
+            resolveContact = { uri -> viewModel.resolvePickedContact(uri) },
+            onSaveContactBinding = { contactId, contactName, playlistId ->
+                viewModel.saveContactBinding(contactId, contactName, playlistId)
+            },
+            onDeleteContactBinding = { binding -> viewModel.deleteContactBinding(binding) }
         )
     }
 
@@ -266,6 +278,8 @@ fun HooksScreen(viewModel: HooksViewModel) {
 @Composable
 private fun HooksList(
     hooks: List<NotificationHookWithPlaylist>,
+    contactBindings: List<ContactBindingWithPlaylist>,
+    playlists: List<PlaylistWithSteps>,
     isPermissionGranted: Boolean,
     isBgServiceEnabled: Boolean,
     onAddClick: () -> Unit,
@@ -273,7 +287,11 @@ private fun HooksList(
     onBgServiceToggle: (Boolean) -> Unit,
     onDelete: (NotificationHookWithPlaylist) -> Unit,
     onToggle: (NotificationHookWithPlaylist, Boolean) -> Unit,
-    onTest: (NotificationHookWithPlaylist) -> Unit
+    onTest: (NotificationHookWithPlaylist) -> Unit,
+    hasContactsPermission: () -> Boolean,
+    resolveContact: suspend (Uri) -> Pair<String, String>?,
+    onSaveContactBinding: (contactId: String, contactName: String, playlistId: Long) -> Unit,
+    onDeleteContactBinding: (ContactBinding) -> Unit
 ) {
     val listState = rememberLazyListState()
 
@@ -338,12 +356,10 @@ private fun HooksList(
                 ContactBindingsSection(
                     bindings = contactBindings,
                     playlists = playlists,
-                    hasContactsPermission = { viewModel.hasContactsPermission() },
-                    resolveContact = { uri -> viewModel.resolvePickedContact(uri) },
-                    onSaveBinding = { contactId, contactName, playlistId ->
-                        viewModel.saveContactBinding(contactId, contactName, playlistId)
-                    },
-                    onDeleteBinding = { binding -> viewModel.deleteContactBinding(binding) }
+                    hasContactsPermission = hasContactsPermission,
+                    resolveContact = resolveContact,
+                    onSaveBinding = onSaveContactBinding,
+                    onDeleteBinding = onDeleteContactBinding
                 )
             }
         }
